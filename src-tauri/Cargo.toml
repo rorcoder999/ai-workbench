@@ -1,0 +1,50 @@
+[package]
+name = "ai-workbench"
+version = "0.1.0"
+description = "Ultra-low-RAM multi-tab desktop workbench for AI web services"
+authors = ["AI-Workbench"]
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+# The `_lib` suffix is required on desktop so the binary and library targets
+# do not collide on Windows.
+name = "ai_workbench_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# `unstable` unlocks Window::add_child — multiple webviews inside one window,
+# which is what makes tab hibernation possible without spawning OS windows.
+tauri = { version = "2", features = ["unstable"] }
+tauri-plugin-opener = "2"
+tauri-plugin-os = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = "0.33"
+url = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = ["Win32_System_Threading", "Win32_Foundation"] }
+
+[profile.release]
+# Smaller binary => less to page in at launch, lower baseline RSS.
+codegen-units = 1
+lto = true
+opt-level = "s"
+
+# `panic = "abort"` was here and had to go. With no console (windows_subsystem
+# = "windows") an aborting panic killed the process leaving no log, no Windows
+# Error Reporting entry and no dump — the window just disappeared. Unwinding
+# lets the panic hook in logging.rs write a crash report first.
+panic = "unwind"
+
+# Keep symbols so crash backtraces name functions instead of raw addresses.
+# Measured cost: the exe goes 3.24 MB -> 6.37 MB, plus a 16 MB side-by-side
+# .pdb. (The .pdb carries the line tables; the exe growth is the retained
+# symbol table.) That is a deliberate trade — a crash report you cannot read
+# is worth less than 3 MB of disk. Set `strip = "symbols"` to trade back.
+debug = 1
+strip = "none"

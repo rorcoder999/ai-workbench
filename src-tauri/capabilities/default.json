@@ -1,0 +1,36 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions granted to the AI-Workbench shell UI.",
+
+  "//": [
+    "This capability is scoped to the `main` webview ONLY.",
+    "Child webviews (labels `tab-*`) embed third-party origins and are",
+    "deliberately granted nothing — they cannot reach the IPC bridge, so a",
+    "compromised or hostile page cannot invoke a single command.",
+    "Our own #[tauri::command] functions do not require permission entries;",
+    "only core and plugin commands do."
+  ],
+
+  "windows": ["main"],
+  "webviews": ["main"],
+
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-set-title",
+    "core:webview:allow-webview-position",
+    "core:webview:allow-webview-size",
+    "core:event:default",
+    "core:app:default",
+    "core:path:default",
+    "os:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://*" }, { "url": "http://*" }]
+    }
+  ]
+}

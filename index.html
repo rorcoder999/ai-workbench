@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-theme="oled">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI-Workbench</title>
+    <script>
+      // Apply the persisted theme before first paint so the shell never
+      // flashes a light background over an OLED-black window.
+      try {
+        const raw = localStorage.getItem("awb.settings.v1");
+        if (raw) {
+          const t = JSON.parse(raw).theme;
+          if (t) document.documentElement.setAttribute("data-theme", t);
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

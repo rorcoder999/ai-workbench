@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+/*
+ * Theme tokens.
+ *
+ * Every colour is a CSS custom property so a theme swap is a single
+ * attribute write on <html> — no re-render, no re-layout, no extra
+ * stylesheet fetch. `@theme inline` maps them into Tailwind's utility
+ * generator so `bg-surface-1`, `text-muted`, `border-line` all work.
+ */
+@theme inline {
+  --color-surface-0: var(--awb-surface-0);
+  --color-surface-1: var(--awb-surface-1);
+  --color-surface-2: var(--awb-surface-2);
+  --color-surface-3: var(--awb-surface-3);
+  --color-line: var(--awb-line);
+  --color-line-soft: var(--awb-line-soft);
+  --color-ink: var(--awb-ink);
+  --color-muted: var(--awb-muted);
+  --color-faint: var(--awb-faint);
+  --color-accent: var(--awb-accent);
+  --color-accent-soft: var(--awb-accent-soft);
+  --color-ok: var(--awb-ok);
+  --color-warn: var(--awb-warn);
+  --color-danger: var(--awb-danger);
+  --color-sleep: var(--awb-sleep);
+
+  --font-ui: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont,
+    "Inter", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* ---- Dark (default) -------------------------------------------------- */
+:root,
+[data-theme="dark"] {
+  --awb-surface-0: #0b0d10;
+  --awb-surface-1: #12151a;
+  --awb-surface-2: #191d24;
+  --awb-surface-3: #232830;
+  --awb-line: #2a303a;
+  --awb-line-soft: #1c212a;
+  --awb-ink: #e8ecf2;
+  --awb-muted: #97a1b0;
+  --awb-faint: #5d6775;
+  --awb-accent: #4c8dff;
+  --awb-accent-soft: #1b2b47;
+  --awb-ok: #3ecf8e;
+  --awb-warn: #e0a94a;
+  --awb-danger: #f2604f;
+  --awb-sleep: #8b7ad6;
+  color-scheme: dark;
+}
+
+/* ---- Pure OLED black -------------------------------------------------
+ * True #000000 backgrounds: on OLED panels a black pixel is an unlit
+ * pixel, so this measurably cuts panel power draw. Borders are kept very
+ * low-contrast so the UI still reads as structured rather than floating.
+ */
+[data-theme="oled"] {
+  --awb-surface-0: #000000;
+  --awb-surface-1: #000000;
+  --awb-surface-2: #0a0a0b;
+  --awb-surface-3: #141416;
+  --awb-line: #1f1f22;
+  --awb-line-soft: #131315;
+  --awb-ink: #f2f3f5;
+  --awb-muted: #8e9299;
+  --awb-faint: #55585e;
+  --awb-accent: #5b9dff;
+  --awb-accent-soft: #10203a;
+  --awb-ok: #38d99a;
+  --awb-warn: #e8b355;
+  --awb-danger: #ff6a57;
+  --awb-sleep: #9a86ef;
+  color-scheme: dark;
+}
+
+/* ---- Light ----------------------------------------------------------- */
+[data-theme="light"] {
+  --awb-surface-0: #f4f6f9;
+  --awb-surface-1: #ffffff;
+  --awb-surface-2: #eef1f6;
+  --awb-surface-3: #e2e7ef;
+  --awb-line: #d3dae4;
+  --awb-line-soft: #e6eaf1;
+  --awb-ink: #10151c;
+  --awb-muted: #55606f;
+  --awb-faint: #8b95a4;
+  --awb-accent: #1f6feb;
+  --awb-accent-soft: #dce9ff;
+  --awb-ok: #17904f;
+  --awb-warn: #9a6b12;
+  --awb-danger: #c4341f;
+  --awb-sleep: #6947c9;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden; /* the shell never scrolls; only inner panes do */
+}
+
+body {
+  background: var(--awb-surface-0);
+  color: var(--awb-ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  /* Native webviews sit above our DOM; text selection on chrome elements
+     only causes accidental drags. */
+  user-select: none;
+  cursor: default;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--awb-line);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--awb-faint);
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+@keyframes awb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.awb-spin {
+  animation: awb-spin 0.9s linear infinite;
+}
+
+@keyframes awb-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.awb-pulse {
+  animation: awb-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes awb-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.awb-fade-in {
+  animation: awb-fade-in 0.12s ease-out;
+}
+
+/* Respect the OS reduced-motion setting. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
